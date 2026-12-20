@@ -1,0 +1,482 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens. Tailwind reads the same values via tailwind.config.ts; see DESIGN.md. */
+:root {
+  color-scheme: light;
+  --bg: #eae7e2;
+  --surface: #ffffff;
+  --surface-subtle: #faf9f7;
+  --ink: #1f2a24;
+  --muted: #6b7568;
+  --muted-on-bg: #586257;
+  --brand: #2f5d3a;
+  --brand-hover: #264c2f;
+  --brand-soft: #e3ede5;
+  --danger: #b3261e;
+  --danger-hover: #98201a;
+  --danger-soft: #f7e6e4;
+  --line: rgba(31, 42, 36, 0.1);
+  --line-strong: rgba(31, 42, 36, 0.22);
+  --line-input: #858e83;
+  --focus: #2f5d3a;
+  --shadow-raised: 0 1px 2px rgba(31, 42, 36, 0.04), 0 12px 32px -16px rgba(31, 42, 36, 0.18);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--brand-soft);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  button,
+  a,
+  input,
+  label,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .font-display {
+    font-variation-settings: "SOFT" 20, "WONK" 0;
+  }
+
+  dialog::backdrop {
+    background: rgba(31, 42, 36, 0.45);
+  }
+}
+
+@layer components {
+  /* White label / admin sheet on stone paper. The only raised surface level. */
+  .sheet {
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+  }
+
+  /* Buttons: 44px minimum tap target, 0.96 press, hover only on hover-capable pointers. */
+  .btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 0 1rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    font-weight: 600;
+    white-space: nowrap;
+    user-select: none;
+    transition-property: transform, background-color, border-color, color, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  .btn:not(:disabled):active {
+    transform: scale(0.96);
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .btn-primary {
+    background: var(--brand);
+    color: #ffffff;
+  }
+
+  .btn-secondary {
+    border-color: var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .btn-danger {
+    background: var(--danger);
+    color: #ffffff;
+  }
+
+  .btn-danger-outline {
+    border-color: rgba(179, 38, 30, 0.35);
+    background: transparent;
+    color: var(--danger);
+  }
+
+  /* Color feedback on press for every pointer type, including when reduced
+     motion removes the press scale below. */
+  .btn-primary:active {
+    background: var(--brand-hover);
+  }
+
+  .btn-secondary:active {
+    border-color: rgba(31, 42, 36, 0.38);
+    background: var(--surface-subtle);
+  }
+
+  .btn-ghost:active {
+    background: rgba(31, 42, 36, 0.06);
+  }
+
+  .btn-danger:active {
+    background: var(--danger-hover);
+  }
+
+  .btn-danger-outline:active {
+    border-color: rgba(179, 38, 30, 0.5);
+    background: var(--danger-soft);
+  }
+
+  @media (hover: hover) {
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(31, 42, 36, 0.38);
+      background: var(--surface-subtle);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(31, 42, 36, 0.06);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+
+    .btn-danger-outline:hover {
+      border-color: rgba(179, 38, 30, 0.5);
+      background: var(--danger-soft);
+    }
+  }
+
+  .link {
+    color: var(--brand);
+    text-decoration: underline;
+    text-decoration-color: rgba(47, 93, 58, 0.35);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition-property: text-decoration-color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .link:hover {
+      text-decoration-color: var(--brand);
+    }
+  }
+
+  .icon-disc {
+    display: inline-flex;
+    height: 2.5rem;
+    width: 2.5rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  .input {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid var(--line-input);
+    border-radius: 10px;
+    background: var(--surface);
+    padding: 0 0.75rem;
+    color: var(--ink);
+    font-size: 16px; /* 16px on phones stops iOS Safari from zooming on focus. */
+    line-height: 1.45;
+    transition-property: border-color, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  @media (min-width: 640px) {
+    .input {
+      font-size: 0.875rem;
+    }
+  }
+
+  .input:focus {
+    border-color: var(--brand);
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  .input[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  .input[aria-invalid="true"]:focus {
+    outline-color: var(--danger);
+  }
+
+  @media (hover: hover) {
+    .input:hover:not(:focus) {
+      border-color: #6d776b;
+    }
+  }
+
+  .back-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.375rem;
+    margin-left: -0.5rem;
+    border-radius: 8px;
+    padding: 0 0.5rem;
+    color: var(--muted-on-bg);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition-property: color, background-color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .back-link:hover {
+      background: rgba(31, 42, 36, 0.05);
+      color: var(--ink);
+    }
+  }
+
+  .upload-zone {
+    border: 1px dashed var(--line-input);
+    border-radius: 14px;
+    background: var(--surface-subtle);
+    transition-property: border-color, background-color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  .upload-zone:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .upload-zone[data-dragging="true"] {
+    border-color: var(--brand);
+    border-style: solid;
+    background: var(--brand-soft);
+  }
+
+  .upload-zone[data-invalid="true"] {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+
+  @media (hover: hover) {
+    .upload-zone:hover:not([data-invalid="true"]) {
+      border-color: var(--brand);
+      background: #f5f8f5;
+    }
+  }
+
+  /* Admin rows and the public lab-report row. */
+  .row-hover {
+    transition-property: background-color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .row-hover:hover {
+      background-color: rgba(227, 237, 229, 0.5);
+    }
+  }
+
+  .row-hover:active {
+    background-color: rgba(227, 237, 229, 0.75);
+  }
+
+  .lab-row {
+    transition-property: background-color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .lab-row:hover {
+      background-color: var(--surface-subtle);
+    }
+  }
+
+  .lab-row:active {
+    background-color: var(--brand-soft);
+  }
+
+  .dialog {
+    width: min(calc(100vw - 2rem), 26rem);
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    padding: 0;
+    color: var(--ink);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .dialog[open] {
+    animation: dialog-in 220ms var(--ease-out) both;
+  }
+
+  .dialog[open]::backdrop {
+    animation: fade-in 200ms ease-out both;
+  }
+
+  .dialog-closing[open] {
+    animation: dialog-out 150ms var(--ease-out) forwards;
+    pointer-events: none;
+  }
+
+  .dialog-closing[open]::backdrop {
+    animation: fade-out 150ms ease-out forwards;
+  }
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Motion. Entrances and one-shot sequences only; interactive states use transitions. */
+/* No opacity fade here: the content is painted from the first frame, so the
+   entrance never delays LCP. Reduced motion swaps this for a pure fade. */
+@keyframes rise-in {
+  from {
+    transform: translateY(10px);
+    filter: blur(3px);
+  }
+  to {
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dialog-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+.rise {
+  animation: rise-in 250ms var(--ease-out) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+/* Toast: transition-driven so dismissal mid-enter reverses from where it is.
+   The after-change state picks the duration: 240ms in, 150ms out. */
+.toast {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.98);
+  transition-property: opacity, transform;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.toast[data-open="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition-duration: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:not(:disabled):active {
+    transform: none;
+  }
+
+  .rise {
+    animation-name: fade-in;
+    animation-duration: 200ms;
+    animation-delay: 0ms;
+  }
+
+  .toast,
+  .toast[data-open="true"] {
+    transform: none;
+  }
+
+  .dialog[open] {
+    animation-name: fade-in;
+    animation-duration: 180ms;
+  }
+
+  .dialog[open]::backdrop {
+    animation-duration: 150ms;
+  }
+
+  .dialog-closing[open] {
+    animation-name: fade-out;
+    animation-duration: 150ms;
+  }
+}
