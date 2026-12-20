@@ -35,12 +35,24 @@ export function verifyAdminPassword(candidate: string): boolean {
   return timingSafeEqual(candidateHash, expectedHash);
 }
 
+
+/**
+ * Secure cookies are only stored over HTTPS; over plain HTTP (e.g. LAN dev)
+ * `secure: true` makes the browser drop the Set-Cookie entirely.
+ */
+async function isRequestHttps(): Promise<boolean> {
+  const headerList = await headers();
+  const proto = headerList.get("x-forwarded-proto");
+  return proto ? proto.split(",")[0]?.trim() === "https" : false;
+}
+
 export async function startAdminSession(): Promise<void> {
   const token = await signSessionToken();
+  const secure = await isRequestHttps();
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,
-    secure: true,
+    secure,
     sameSite: "lax",
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
@@ -49,9 +61,10 @@ export async function startAdminSession(): Promise<void> {
 
 export async function endAdminSession(): Promise<void> {
   const store = await cookies();
+  const secure = await isRequestHttps();
   store.set(SESSION_COOKIE, "", {
     httpOnly: true,
-    secure: true,
+    secure,
     sameSite: "lax",
     path: "/",
     maxAge: 0,
