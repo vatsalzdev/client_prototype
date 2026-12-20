@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
 import { getActiveBatchBySlug } from "@/lib/batches";
-import { renderQrPng, renderQrSvg } from "@/lib/qr";
+import { renderQrJpeg, renderQrPng, renderQrSvg, renderQrWebp } from "@/lib/qr";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,14 +19,35 @@ function textError(status: number, message: string) {
   });
 }
 
+type FormatDef = {
+  /** filename extension, e.g. "png" | "jpeg" | "webp" | "svg" */
+  extension: string;
+  contentType: string;
+  /** render(slug) resolves to the file bytes */
+  render: (slug: string) => Promise<Buffer | string>;
+};
+
+/**
+ * Supported formats: png, jpeg (also "jpg" as an alias), webp, svg.
+ * "jpg" is an alias for "jpeg"; both use the .jpg extension.
+ */
+const FORMATS: Record<string, FormatDef> = {
+  png: { extension: "png", contentType: "image/png", render: renderQrPng },
+  jpeg: { extension: "jpg", contentType: "image/jpeg", render: renderQrJpeg },
+  jpg: { extension: "jpg", contentType: "image/jpeg", render: renderQrJpeg },
+  webp: { extension: "webp", contentType: "image/webp", render: renderQrWebp },
+  svg: { extension: "svg", contentType: "image/svg+xml; charset=utf-8", render: renderQrSvg },
+};
+
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   // Admin-protected: the route is not under /admin, so it checks the signed cookie itself.
   if (!(await isAdmin())) return textError(401, "Unauthorized");
 
   const { slug } = await params;
   const format = request.nextUrl.searchParams.get("format") ?? "png";
-  if (format !== "png" && format !== "svg") {
-    return textError(400, "Unsupported format. Use format=png or format=svg.");
+  const def = FORMATS[format];
+  if (!def) {
+    return textError(400, `Unsupported format. Use one of: ${Object.keys(FORMATS).join(", ")}.`);
   }
 
   let batch;
@@ -38,28 +59,27 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
   if (!batch) return textError(404, "Batch not found.");
 
-  const filename = `SOHA-${filenamePart(batch.batch_id)}.${format}`;
+  const filename = `SOHA-${filenamePart(batch.batch_id)}.${def.extension}`;
 
   try {
-    if (format === "png") {
-      const png = await renderQrPng(batch.slug);
-      return new NextResponse(new Uint8Array(png), {
+    const result = await def.render(slug);
+    if (typeof result === "string") {
+      return new NextResponse(result, {
         status: 200,
         headers: {
-          "Content-Type": "image/png",
-          "Content-Length": String(png.length),
+          "Content-Type": def.contentType,
+          "Content-Length": String(Buffer.byteLength(result)),
           "Content-Disposition": `attachment; filename="${filename}"`,
           "Cache-Control": "private, no-store",
           "X-Content-Type-Options": "nosniff",
         },
       });
     }
-
-    const svg = await renderQrSvg(batch.slug);
-    return new NextResponse(svg, {
+    return new NextResponse(new Uint8Array(result), {
       status: 200,
       headers: {
-        "Content-Type": "image/svg+xml; charset=utf-8",
+        "Content-Type": def.contentType,
+        "Content-Length": String(result.length),
         "Content-Disposition": `attachment; filename="${filename}"`,
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",

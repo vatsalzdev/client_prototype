@@ -1,5 +1,6 @@
 import "server-only";
 import QRCode from "qrcode";
+import sharp from "sharp";
 import { batchPublicUrl } from "./config";
 
 export const QR_ERROR_CORRECTION = "M" as const;
@@ -16,6 +17,20 @@ const shared = {
 /** 2000 x 2000 PNG, black on white, error correction M, 4-module quiet zone. */
 export async function renderQrPng(slug: string): Promise<Buffer> {
   return QRCode.toBuffer(batchPublicUrl(slug), { ...shared, type: "png", width: QR_PNG_SIZE_PX });
+}
+
+/**
+ * JPEG and WEBP are re-encodes of the same 2000x2000 PNG so all five formats
+ * share identical geometry, quiet zone and colors.
+ */
+export async function renderQrJpeg(slug: string): Promise<Buffer> {
+  const png = await renderQrPng(slug);
+  return sharp(png).jpeg({ quality: 95 }).toBuffer();
+}
+
+export async function renderQrWebp(slug: string): Promise<Buffer> {
+  const png = await renderQrPng(slug);
+  return sharp(png).webp({ quality: 95 }).toBuffer();
 }
 
 /** Vector SVG with the same encoding settings and an explicit white background. */

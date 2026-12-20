@@ -175,13 +175,21 @@ export default async function BatchDetailPage({ params, searchParams }: Props) {
                 <Download size={16} strokeWidth={2} aria-hidden="true" />
                 Download PNG (high-res)
               </a>
-              <a href={`/api/qr/${batch.slug}?format=svg`} className="btn btn-secondary w-full">
+              <a href={`/api/qr/${batch.slug}?format=jpeg`} className="btn btn-secondary w-full">
+                <Download size={16} strokeWidth={2} aria-hidden="true" />
+                Download JPEG
+              </a>
+              <a href={`/api/qr/${batch.slug}?format=webp`} className="btn btn-secondary w-full">
+                <Download size={16} strokeWidth={2} aria-hidden="true" />
+                Download WEBP
+              </a>
+              <a href={`/api/qr/${batch.slug}?format=svg`} className="btn btn-ghost w-full">
                 <Download size={16} strokeWidth={2} aria-hidden="true" />
                 Download SVG (print-ready)
               </a>
               <p className="text-meta text-muted">
-                Black on white, error correction M. The PNG is 2000 × 2000 px; the SVG is vector and
-                scales for print.
+                Black on white, error correction M. PNG, JPEG and WEBP are 2000 × 2000 px; the SVG is
+                vector and scales for print.
               </p>
             </div>
           </div>

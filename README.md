@@ -15,9 +15,9 @@ Traceability MVP for SOHA Organics (Noida). Staff register a batch and attach it
 | `/admin/login` | Public | Password gate. |
 | `/admin` | Admin | Active batches, newest first, search by Batch ID or SKU. |
 | `/admin/new` | Admin | Register a batch and optionally attach a PDF. |
-| `/admin/batches/[id]` | Admin | Batch details, QR preview, PNG / SVG download, copy public link, edit, delete. |
+| `/admin/batches/[id]` | Admin | Batch details, QR preview, PNG / JPEG / WEBP / SVG download, copy public link, edit, delete. |
 | `/admin/batches/[id]/edit` | Admin | Edit all fields, replace the PDF, slug never changes. |
-| `/api/qr/[slug]?format=png\|svg` | Admin | 2000 × 2000 PNG or print-ready SVG, named `SOHA-{batch_id}.png/.svg`. Encodes only `${NEXT_PUBLIC_SITE_URL}/b/${slug}`. |
+| `/api/qr/[slug]?format=png\|jpeg\|jpg\|webp\|svg` | Admin | 2000 × 2000 PNG, JPEG, WEBP or print-ready SVG, named `SOHA-{batch_id}.png/.jpg/.webp/.svg`. Encodes only `${NEXT_PUBLIC_SITE_URL}/b/${slug}`. |
 
 ## 1. Supabase setup
 
